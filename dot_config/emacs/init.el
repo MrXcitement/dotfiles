@@ -399,6 +399,16 @@ The DWIM behaviour of this command is as follows:
 ;; Force the mouse to paste text at the active cursor position.
 (setq mouse-yank-at-point t)
 
+;; Scroll one line at a time and map modifier keys to specific actions.
+(setq mouse-wheel-scroll-amount
+      '(1
+        ((shift) . hscroll) ((meta))
+        ((control meta) . global-text-scale)
+        ((control) . text-scale)))
+
+;; Disable acceleration of scrolling.
+(setq mouse-wheel-progressive-speed nil)
+
 ;;; Prog-mode 
 
 ;; Show unprettified symbol at point
@@ -554,15 +564,37 @@ The DWIM behaviour of this command is as follows:
       window-divider-default-right-width 1)
 
 ;; Scrolling
+(setq auto-window-vscroll nil)
 (setq fast-but-imprecise-scrolling t)
+(setq scroll-conservatively 20)
 (setq scroll-error-top-bottom t)
 (setq scroll-preserve-screen-position t)
-(setq scroll-conservatively 20)
-(setq auto-window-vscroll nil)
+
+;; Provide a "stick-to-edge" scrolling experience.
+(setq-default scroll-down-aggressively 0.01
+              scroll-up-aggressively 0.01)
+
+;; Auto-scroll to bottom only when you type, not when background output arrives.
+(setq-default comint-scroll-to-bottom-on-input t
+              comint-scroll-to-bottom-on-output nil)
 
 ;; Horizontal scrolling
 (setq hscroll-margin 2
       hscroll-step 1)
+
+;; Scroll one line at a time and map modifier keys to specific actions.
+(setq mouse-wheel-scroll-amount
+      '(1
+        ((shift) . hscroll) ((meta))
+        ((control meta) . global-text-scale)
+        ((control) . text-scale)))
+
+;; Disable acceleration of scrolling.
+(setq mouse-wheel-progressive-speed nil)
+
+;; Enable pixel-precise scrolling for supported pointing devices.
+(pixel-scroll-precision-mode 1)
+;; (setq pixel-scroll-precision-use-momentum nil) ; Optional: disable momentum
 
 ;; Cursor
 (when (bound-and-true-p blink-cursor-mode)
@@ -1024,7 +1056,7 @@ If the eshell window is already showing, it will be closed instead."
   :init
   (which-key-mode)
   :custom
-  (which-key-idle-delay 0.3))
+  (which-key-idle-delay 0.5))
 
 ;;; whitespace (built-in)
 
