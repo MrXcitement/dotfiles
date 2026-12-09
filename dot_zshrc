@@ -39,10 +39,10 @@ if [[ "$TERM" == "dumb" ]]; then
     unsetopt prompt_cr
     unsetopt prompt_subst
     if whence -w precmd >/dev/null; then
-      unfunction precmd
+        unfunction precmd
     fi
     if whence -w preexec >/dev/null; then
-      unfunction preexec
+        unfunction preexec
     fi
     PS1='$ '
     return
@@ -97,7 +97,7 @@ if (( $+commands[starship] )) && [[ $TERM != xterm ]]; then
     # https://starship.rs/
     # The ~/.config/starship.toml file is used to configure the prompt.
     eval "$(starship init zsh)"
-# Otherwise use spaceship theme
+    # Otherwise use spaceship theme
 else
     # Starship zsh prompt theme
     # https://denysdovhan.com/spaceship-prompt/
@@ -127,7 +127,7 @@ if (( $+commands[eza] )); then
         '--time-style=long-iso'
         '--color-scale=all'
         '--color-scale-mode=fixed')
-    plugins+=(zsh-eza)
+        plugins+=(zsh-eza)
 fi
 if (( $+commands[zoxide] )); then
     ZOXIDE_CMD_OVERRIDE=cd
@@ -228,10 +228,8 @@ fi
 if [[ "$INSIDE_EMACS" = 'ghostel' ]]; then
     # Open a file in Emacs from the terminal
     ffow() { ghostel_cmd find-file-other-window "$@"; }
-
     # Open dired in another window
     dow() { ghostel_cmd dired-other-window "$@"; }
-
     # Open magit for the current directory
     mgst() { ghostel_cmd magit-status-setup-buffer "$(pwd)"; }
 fi
@@ -244,6 +242,12 @@ if (( $+commands[chezmoi] )); then
         echo "Chezmoi status:"
         chezmoi status
     fi
+fi
+
+##
+# wezterm
+if (( $+commands[wezterm] )); then
+    eval $(wezterm shell-completion --shell zsh)
 fi
 
 ## remove duplicates from fpath
