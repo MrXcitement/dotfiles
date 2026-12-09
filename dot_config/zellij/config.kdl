@@ -328,7 +328,7 @@ default_mode "locked"
 // The name of the default layout to load on startup
 // Default: "default"
 // 
-default_layout "compact"
+// default_layout "compact"
  
 // The folder in which Zellij will look for layouts
 // (Requires restart)
@@ -647,3 +647,8 @@ show_startup_tips false
 //   - "off" (do not forward notifications to the host terminal)
 // 
 // host_notification_protocol "auto"
+theme "iceberg-light"
+explicit_theme_hue "light"
+terminal {
+    font "0xProto Nerd Font Mono"
+}
