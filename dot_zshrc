@@ -209,21 +209,6 @@ if (( $+commands[fzf])) && (( $+commands[fd])); then
 fi
 
 ##
-# Handle tmux sessions:
-# If not in a tmux session and there are tmux sessions running.
-# Display active tmux sessions, and ask which session to connect to.
-# If a session name was provided, attach to the session
-if [[ -z $TMUX ]] && [[ $(tmux ls 2>/dev/null) ]]; then
-    print -P "%BYou have active tmux sessions:%b"
-    tmux ls
-    echo ""
-    read -r "session?Enter the session name to attach, or enter to continue: "
-    if [[ -n "$session" ]]; then
-        tmux attach -t "$session"
-    fi
-fi
-
-##
 # Handle emacs ghostel session:
 if [[ "$INSIDE_EMACS" = 'ghostel' ]]; then
     # Open a file in Emacs from the terminal
@@ -239,7 +224,7 @@ fi
 if (( $+commands[chezmoi] )); then
     chezmoi update -a=false > /dev/null
     if [[ $(chezmoi status) ]]; then
-        echo "Chezmoi status:"
+        print -P "%BChezmoi status:%b"
         chezmoi status
     fi
 fi
@@ -253,5 +238,77 @@ fi
 ## remove duplicates from fpath
 typeset -U fpath
 
+##
 # End profiling
 # zprof
+
+##
+# Attach to an existing tmux or zellij session
+# initial code provided by Gemini
+mux_sessions() {
+    if [[ -z "$TMUX" && -z "$ZELLIJ" ]]; then
+        typeset -a _sessions=()
+
+        # Collect tmux sessions (prefixed with [tmux])
+        if (( $+commands[tmux] )) && tmux ls &>/dev/null; then
+            while IFS= read -r line; do
+                _sessions+=("[tmux]   $line")
+            done < <(tmux ls 2>/dev/null)
+        fi
+
+        # Collect zellij sessions (prefixed with [zellij], ANSI codes stripped for clean parsing)
+        if (( $+commands[zellij] )) && zellij ls -s &>/dev/null; then
+            while IFS= read -r line; do
+                _sessions+=("[zellij] $line")
+            done < <(zellij list-sessions -n 2>/dev/null)
+        fi
+
+        if (( ${#_sessions} == 0 )); then
+            # Only print a message when invoked manually (not during shell startup)
+            [[ "$1" != "--quiet" ]] && print "No active tmux or zellij sessions."
+            unset _sessions
+            return 0
+        fi
+
+        print -P "%BActive terminal multiplexer sessions:%b"
+
+        if (( $+commands[fzf] )); then
+            print "Select a session to attach, or press <esc> to skip."
+            local _selected
+            _selected=$(printf '%s\n' "${_sessions[@]}" | fzf --height=~-1 --exit-0)
+
+            if [[ -n "$_selected" ]]; then
+                case "$_selected" in
+                    \[tmux\]*)
+                        # Strip "[tmux]   " prefix, then grab session name before the first ":"
+                        local _t_name="${_selected#\[tmux\]   }"
+                        _t_name="${_t_name%%:*}"
+                        tmux attach -t "$_t_name"
+                        ;;
+                    \[zellij\]*)
+                        # Strip "[zellij] " prefix, then grab the first whitespace-delimited word
+                        local _z_name="${_selected#\[zellij\] }"
+                        _z_name="${_z_name%% *}"
+                        zellij attach "$_z_name"
+                        ;;
+                esac
+            fi
+        else
+            # Fallback if fzf is not installed
+            printf '%s\n' "${_sessions[@]}"
+            echo ""
+            read -r "_choice?Enter 't <session>' or 'z <session>' to attach (or Enter to skip): "
+            if [[ "$_choice" == t\ * ]]; then
+                tmux attach -t "${_choice#t }"
+            elif [[ "$_choice" == z\ * ]]; then
+                zellij attach "${_choice#z }"
+            fi
+        fi
+        unset _sessions
+    else
+        [[ "$1" != "--quiet" ]] && print -P "%F{yellow}Already inside a multiplexer session.%f"
+        return 1
+    fi
+}
+mux_sessions --quiet
+
