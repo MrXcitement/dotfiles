@@ -5,3 +5,4 @@
 echo "Upgrading scoop apps..."
 echo "-----------------------"
 scoop update -a
+echo "Last exit code: $LASTEXITCODE"
