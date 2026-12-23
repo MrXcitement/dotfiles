@@ -2,7 +2,7 @@
 
 # Mike Barker <mike@thebarkers.com>
 # Created: October 9th, 2017
-# Updated: March 1st, 2026
+# Updated: December 23rd, 2026
 
 # Additional configs, colima, devpod.config, etc.
 {{- if eq .chezmoi.os "darwin" }}
@@ -20,23 +20,13 @@ Host ct-debian12-0*
     User root
 
 Host devbox
-    HostName vm-debian13-01.home.thebarkers.com
+    HostName vm-debian13-01
     IdentityFile ~/.ssh/id_ed25519-1p_mike.pub
     User mike
 
 Host mediabox
-    HostName mediabox.home.thebarkers.com
     IdentityFile ~/.ssh/id_ed25519-1p_mike.pub
     User media
-
-Host vm-debian11-01
-    HostName vm-debian11-01.home.thebarkers.com
-
-Host vm-debian12-01
-    HostName vm-debian12-01.home.thebarkers.com
-
-Host vm-debian12-02
-    HostName vm-debian12-02.home.thebarkers.com
 
 Host vm-debian*
     IdentityFile ~/.ssh/id_ed25519-1p_archon.pub
@@ -64,14 +54,12 @@ Host sm*
 
 # Synology hosts
 Host ds1
-    HostName ds1.home.thebarkers.com
-    IdentityFile ~/.ssh/id_ed25519-1p_mike.pub
+    IdentityFile ~/.ssh/id_ed25519-1p_archon.pub
     Port 10022
     User admin_dsm
 
 # Network devices
 Host unifi
-    HostName unifi.home.thebarkers.com
     IdentityFile ~/.ssh/id_ed25519-1p_ubiquiti.pub
     User root
 
